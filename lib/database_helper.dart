@@ -12,7 +12,12 @@ abstract interface class GoalStore {
 }
 
 class DatabaseHelper implements GoalStore {
-  DatabaseHelper._();
+  DatabaseHelper._([this._databasePath]);
+
+  // Use an isolated database file for integration tests.
+  DatabaseHelper.forTesting(String databasePath) : this._(databasePath);
+
+  final String? _databasePath;
 
   static final DatabaseHelper instance = DatabaseHelper._();
 
@@ -26,7 +31,7 @@ class DatabaseHelper implements GoalStore {
     if (_database != null) return _database!;
 
     final databasesPath = await getDatabasesPath();
-    final databasePath = join(databasesPath, 'goals.db');
+    final databasePath = _databasePath ?? join(databasesPath, 'goals.db');
     _database = await openDatabase(
       databasePath,
       version: 1,
@@ -53,6 +58,12 @@ class DatabaseHelper implements GoalStore {
     );
 
     return _database!;
+  }
+
+  Future<void> close() async {
+    final database = _database;
+    _database = null;
+    if (database != null) await database.close();
   }
 
   @override

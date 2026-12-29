@@ -118,3 +118,12 @@ flutter test
 My Study Planner demonstrates Flutter and Dart concepts through a practical
 mobile application. It progresses from a static interface to a study planner
 with goal creation, validation, progress tracking, and persistent local data.
+
+## SQLite verification
+
+Run `flutter test test/sqlite_test.dart` to exercise a real SQLite database
+on the host using the FFI backend. The test uses a temporary database.
+
+For native device verification, connect an Android or iOS device or start
+an emulator, then run `flutter test integration_test/sqlite_device_test.dart -d <device-id>`.
+The test creates and removes its own uniquely named database.
