@@ -98,6 +98,15 @@ flutter run
 
 On first launch, the app creates the database and includes three starter goals.
 
+The default entry point is `lib/main.dart`. To explore a development phase,
+run `flutter run -t lib/phase1.dart` and replace the number with 2 through 5.
+Phase 1 is a static prototype. Phases 2 and 3 use in-memory goals. Phase 4
+saves goals in SharedPreferences and phase 5 uses SQLite, preserving earlier
+SharedPreferences goals on first load. The default app also uses SQLite.
+
+SQLite requires a supported platform. The standard `sqflite` setup targets
+Android and iOS. Use a suitable SQLite backend before running on web or Linux.
+
 Run the widget tests with:
 
 ```sh

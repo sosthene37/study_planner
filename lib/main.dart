@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'database_helper.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await DatabaseHelper.instance.initDatabase();
   runApp(const StudyPlannerApp());
 }
 

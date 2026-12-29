@@ -106,6 +106,27 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Wrap(
+              spacing: 8,
+              children: [
+                Chip(
+                  label: Text(
+                    'Total hours: ${goals.fold<int>(0, (sum, g) => sum + (g['hours'] as int))}',
+                  ),
+                ),
+                Chip(
+                  label: Text(
+                    'Completed: ${goals.where((g) => g['done'] == true).length}',
+                  ),
+                ),
+                Chip(
+                  label: Text(
+                    'Remaining: ${goals.where((g) => g['done'] == false).length}',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             const Text(
               'Study Goals',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
@@ -113,52 +134,54 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
 
             Expanded(
-              child: ListView.builder(
-                itemCount: goals.length,
-                itemBuilder: (context, index) {
-                  final goal = goals[index];
-                  final dueDate = goal['dueDate'] as DateTime;
+              child: goals.isEmpty
+                  ? const Center(child: Text('No study goals yet.'))
+                  : ListView.builder(
+                      itemCount: goals.length,
+                      itemBuilder: (context, index) {
+                        final goal = goals[index];
+                        final dueDate = goal['dueDate'] as DateTime;
 
-                  return Card(
-                    elevation: 3,
-                    margin: const EdgeInsets.only(bottom: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: ListTile(
-                      leading: Checkbox(
-                        value: goal['done'] as bool,
-
-                        onChanged: (_) => toggleGoal(index),
-                      ),
-                      title: Text(
-                        goal['subject'] as String,
-                        style: TextStyle(
-                          decoration: goal['done'] as bool
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                        ),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('${goal['hours']} Hours'),
-                          Text(
-                            'Due ${MaterialLocalizations.of(context).formatMediumDate(dueDate)}',
+                        return Card(
+                          elevation: 3,
+                          margin: const EdgeInsets.only(bottom: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                        ],
-                      ),
-                      trailing: IconButton(
-                        tooltip: 'Delete ${goal['subject']}',
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => deleteGoal(index),
-                      ),
-                      onTap: () => toggleGoal(index),
+                          child: ListTile(
+                            leading: Checkbox(
+                              value: goal['done'] as bool,
+
+                              onChanged: (_) => toggleGoal(index),
+                            ),
+                            title: Text(
+                              goal['subject'] as String,
+                              style: TextStyle(
+                                decoration: goal['done'] as bool
+                                    ? TextDecoration.lineThrough
+                                    : TextDecoration.none,
+                              ),
+                            ),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('${goal['hours']} Hours'),
+                                Text(
+                                  'Due ${MaterialLocalizations.of(context).formatMediumDate(dueDate)}',
+                                ),
+                              ],
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Delete ${goal['subject']}',
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () => deleteGoal(index),
+                            ),
+                            onTap: () => toggleGoal(index),
+                          ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
           ],
         ),

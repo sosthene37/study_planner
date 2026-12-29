@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+
+import 'goal_entry_screen.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -175,27 +178,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> addGoal() async {
-    final today = DateTime.now();
-    final firstDate = DateTime(today.year, today.month, today.day);
-    final dueDate = await showDatePicker(
-      context: context,
-      initialDate: firstDate,
-      firstDate: firstDate,
-      lastDate: DateTime(today.year + 5, today.month, today.day),
-      helpText: 'Select a due date for Sample Goal',
+    final goal = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (_) => const GoalEntryScreen()),
     );
-
-    if (dueDate == null || !mounted) {
-      return;
-    }
-
+    if (goal == null || !mounted) return;
     setState(() {
-      goals.add({
-        'subject': 'Sample Goal',
-        'hours': 2,
-        'done': false,
-        'dueDate': dueDate,
-      });
+      goals.add(goal);
       _sortGoalsByDueDate();
     });
     _saveGoals();
@@ -267,6 +256,27 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              Chip(
+                label: Text(
+                  'Total hours: ${goals.fold<int>(0, (sum, g) => sum + (g['hours'] as int))}',
+                ),
+              ),
+              Chip(
+                label: Text(
+                  'Completed: ${goals.where((g) => g['done'] == true).length}',
+                ),
+              ),
+              Chip(
+                label: Text(
+                  'Remaining: ${goals.where((g) => g['done'] == false).length}',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           const Text(
             'Study Goals',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),

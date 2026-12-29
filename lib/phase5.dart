@@ -1,7 +1,9 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'goal_entry_screen.dart';
+import 'phase5_storage.dart';
 
 void main() {
   runApp(const StudyPlannerApp());
@@ -28,9 +30,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _storageKey = 'study_planner_goals';
-
-  final SharedPreferencesAsync _preferences = SharedPreferencesAsync();
+  final _storage = Phase5Storage();
   List<Map<String, dynamic>> goals = [];
   Future<void> _saveQueue = Future<void>.value();
   bool _isLoading = true;
@@ -118,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      final savedGoals = await _preferences.getString(_storageKey);
+      final savedGoals = await _storage.read();
       final loadedGoals = savedGoals == null
           ? _createInitialGoals()
           : _decodeGoals(savedGoals);
@@ -149,9 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }).toList(),
     );
 
-    final save = _saveQueue.then(
-      (_) => _preferences.setString(_storageKey, serializedGoals),
-    );
+    final save = _saveQueue.then((_) => _storage.write(serializedGoals));
     _saveQueue = save.then<void>(
       (_) {},
       onError: (Object error, StackTrace stackTrace) {
@@ -176,27 +174,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Opens the date picker and adds the new goal to the list.
   Future<void> addGoal() async {
-    final today = DateTime.now();
-    final firstDate = DateTime(today.year, today.month, today.day);
-    final dueDate = await showDatePicker(
-      context: context,
-      initialDate: firstDate,
-      firstDate: firstDate,
-      lastDate: DateTime(today.year + 5, today.month, today.day),
-      helpText: 'Select a due date for Sample Goal',
+    final goal = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (_) => const GoalEntryScreen()),
     );
-
-    if (dueDate == null || !mounted) {
-      return;
-    }
-
+    if (goal == null || !mounted) return;
     setState(() {
-      goals.add({
-        'subject': 'Sample Goal',
-        'hours': 2,
-        'done': false,
-        'dueDate': dueDate,
-      });
+      goals.add(goal);
       _sortGoalsByDueDate();
     });
     _saveGoals();
@@ -389,6 +373,27 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              Chip(
+                label: Text(
+                  'Total hours: ${goals.fold<int>(0, (sum, g) => sum + (g['hours'] as int))}',
+                ),
+              ),
+              Chip(
+                label: Text(
+                  'Completed: ${goals.where((g) => g['done'] == true).length}',
+                ),
+              ),
+              Chip(
+                label: Text(
+                  'Remaining: ${goals.where((g) => g['done'] == false).length}',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           const Text(
             'Study Goals',
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
